@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabaseClient";
 import type { Session } from "@/lib/types";
+import { brandEyebrow, btnPrimary, cardBase, inputBase } from "@/components/ui";
 
 type LoadState =
   | { kind: "loading" }
@@ -51,9 +52,11 @@ export default function AskPage({
   }, [sessionId]);
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-5 py-10">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8">
       {state.kind === "loading" && (
-        <p className="text-center text-sm text-zinc-500">Loading session…</p>
+        <p className="text-center text-[15px] text-stone-400">
+          Loading session…
+        </p>
       )}
 
       {state.kind === "unconfigured" && (
@@ -86,7 +89,7 @@ export default function AskPage({
         ) : (
           <Notice
             title={state.session.title}
-            body="This session isn’t accepting questions right now."
+            body="This session isn’t taking questions right now — but thanks for scanning!"
             tone="warn"
           />
         ))}
@@ -125,18 +128,20 @@ function AskForm({ session }: { session: Session }) {
 
   if (status === "sent") {
     return (
-      <div className="text-center">
-        <div className="mb-4 text-4xl">✓</div>
-        <h1 className="mb-2 text-xl font-semibold text-zinc-900">
-          Question sent
+      <div className={`${cardBase} p-7 text-center sm:p-8`}>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-2xl font-bold text-accent-deep">
+          ✓
+        </div>
+        <h1 className="mt-5 text-2xl font-bold text-stone-900">
+          Got it — your question is in!
         </h1>
-        <p className="mb-6 text-sm text-zinc-500">
-          The presenter can see it now.
+        <p className="mt-2 text-[15px] text-stone-500">
+          It just popped up on the presenter’s screen.
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          className={`${btnPrimary} mt-7 w-full py-3.5 text-base`}
         >
           Ask another question
         </button>
@@ -145,21 +150,19 @@ function AskForm({ session }: { session: Session }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div>
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
-          Engaged Presenter
-        </p>
-        <h1 className="text-2xl font-semibold text-zinc-900">
-          {session.title}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Ask the presenter a question. It appears on their screen instantly.
-        </p>
-      </div>
+    <form onSubmit={handleSubmit} className={`${cardBase} p-6 sm:p-8`}>
+      <p className={brandEyebrow}>Engaged Presenter</p>
+      <h1 className="mt-1.5 text-2xl font-bold leading-snug text-stone-900">
+        {session.title}
+      </h1>
+      <p className="mt-1.5 text-[15px] text-stone-500">
+        Ask the presenter anything — it lands on their screen instantly.
+      </p>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-zinc-700">Your question</span>
+      <label className="mt-6 flex flex-col gap-2">
+        <span className="text-sm font-semibold text-stone-700">
+          Your question
+        </span>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -167,29 +170,30 @@ function AskForm({ session }: { session: Session }) {
           rows={4}
           maxLength={1000}
           placeholder="What would you like to ask?"
-          className="resize-none rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+          className={`${inputBase} resize-none leading-relaxed`}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-zinc-700">
-          Name <span className="font-normal text-zinc-400">(optional)</span>
+      <label className="mt-4 flex flex-col gap-2">
+        <span className="text-sm font-semibold text-stone-700">
+          Name{" "}
+          <span className="font-normal text-stone-400">(optional)</span>
         </span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
           placeholder="Anonymous"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+          className={inputBase}
         />
       </label>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
       <button
         type="submit"
         disabled={status === "sending" || body.trim().length === 0}
-        className="rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+        className={`${btnPrimary} mt-6 w-full py-3.5 text-base`}
       >
         {status === "sending" ? "Sending…" : "Send question"}
       </button>
@@ -206,12 +210,13 @@ function Notice({
   body: string;
   tone: "warn" | "error";
 }) {
-  const ring = tone === "error" ? "border-red-200" : "border-amber-200";
-  const bg = tone === "error" ? "bg-red-50" : "bg-amber-50";
+  const bg = tone === "error" ? "bg-red-50" : "bg-white";
   return (
-    <div className={`rounded-xl border ${ring} ${bg} p-5 text-center`}>
-      <h1 className="mb-1 text-lg font-semibold text-zinc-900">{title}</h1>
-      <p className="text-sm text-zinc-600">{body}</p>
+    <div
+      className={`rounded-2xl ${bg} p-6 text-center shadow-[0_1px_2px_rgba(28,25,23,0.05),0_16px_40px_-16px_rgba(28,25,23,0.22)]`}
+    >
+      <h1 className="mb-1.5 text-lg font-bold text-stone-900">{title}</h1>
+      <p className="text-[15px] text-stone-500">{body}</p>
     </div>
   );
 }
